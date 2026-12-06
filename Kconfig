@@ -1,0 +1,23 @@
+config CHOCOFLY_OS_DETECT
+	bool "Detect the host OS on USB enumeration and select the base layer"
+	depends on ZMK_USB && USB_DEVICE_STACK
+	help
+	  Counts the wLength values of GET_DESCRIPTOR(STRING) requests during
+	  USB enumeration. An Apple host selects the macOS layer; any other
+	  host selects the other layer. The layer stays until unplug.
+
+if CHOCOFLY_OS_DETECT
+
+config CHOCOFLY_OS_DETECT_DELAY_MS
+	int "Delay after USB configuration before the decision (ms)"
+	default 750
+
+config CHOCOFLY_OS_DETECT_MAC_LAYER
+	int "Layer index for Apple hosts (0 = default layer)"
+	default 0
+
+config CHOCOFLY_OS_DETECT_OTHER_LAYER
+	int "Layer index for other hosts"
+	default 1
+
+endif
