@@ -20,7 +20,7 @@ flowchart TD
     B -- HID --> C[Wait CONFIG_CHOCOFLY_OS_DETECT_DELAY_MS]
     C --> D{SET_CONFIGURATION seen?}
     D -- no --> N[No host: no change]
-    D -- yes --> E{"string requests: no wLength 255<br/>and at least one wLength 2?"}
+    D -- yes --> E{"string requests: at least one wLength 2<br/>and no wLength 4?"}
     E -- yes --> M[Apple: layer 0]
     E -- no --> L[Other: activate layer 1]
     M --> H[Hold until unplug]
@@ -63,11 +63,22 @@ sequenceDiagram
 
 ## Tune the rule
 
-The rule (`no wLength 255` and `at least one wLength 2` = Apple) comes from the QMK `os_detection` method.
-Real hosts can differ. To check them:
+The rule (`at least one wLength 2` and `no wLength 4` = Apple) comes from the QMK `os_detection` method.
+The first rule (`no wLength 255`) was wrong: macOS also sends one wLength 255 request.
+
+| Host | wLength 2 | wLength 4 | wLength 255 |
+| --- | --- | --- | --- |
+| Linux / Android | 0 | 0 | all |
+| Windows | — | ≥ 1 | ≥ 2 |
+| macOS | 2 | 0 | 1 |
+| iOS / iPadOS | 2 | 0 | 0 |
+
+Real hosts can differ. The firmware prints the `host OS:` line again 5 s, 15 s and 30 s after boot,
+with the counters and the `seq=[ … ]` list of wLength values, because the boot lines are lost
+before the host opens the serial port. To check a host:
 
 1. Build with the `zmk-usb-logging` snippet (already set in `build.yaml`).
 2. Connect the keyboard to the host.
-3. Open the log serial port (macOS: `screen /dev/tty.usbmodem* 115200`).
-4. Read the `GET_DESCRIPTOR STRING … wLength=` lines and the `host OS:` line.
+3. Open the log serial port within 30 s (macOS: `cat /dev/cu.usbmodem*`; use `cu`, not `tty`, which waits for carrier).
+4. Read the `host OS:` line and its `seq=[ … ]` list.
 5. If the result is wrong, change the `apple` expression in `decide_work_handler()` in `src/os_detect.c`.

@@ -3,8 +3,9 @@
  *
  * The keyboard reads every SETUP packet on EP0 through a linker wrap of
  * usb_dc_ep_read(). It counts the wLength values of GET_DESCRIPTOR(STRING)
- * requests. Apple hosts first ask for the 2-byte string header; Linux and
- * Windows ask with wLength 255 (0xFF). Some time after the host configures
+ * requests. Apple hosts probe the 2-byte string header (wLength 2); Linux
+ * asks only with wLength 255; Windows adds a wLength 4 language probe.
+ * Rule: Apple = (any wLength 2) and (no wLength 4). Some time after the host configures
  * the keyboard, the module selects the base layer:
  *
  *   Apple pattern  -> CONFIG_CHOCOFLY_OS_DETECT_MAC_LAYER
@@ -16,6 +17,9 @@
  */
 
 #include <zephyr/kernel.h>
+#include <zephyr/init.h>
+#include <zephyr/sys/printk.h>
+#include <zephyr/sys/util.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/sys/atomic.h>
 #include <zephyr/sys/byteorder.h>
@@ -45,7 +49,15 @@ static atomic_t cnt_ff;   /* ... with wLength == 255 */
 static atomic_t configured; /* SET_CONFIGURATION(!=0) seen in this enumeration */
 static atomic_t decided;    /* layer already selected for this enumeration */
 
+/* Sequence of string-request wLength values, for the diagnostic log. */
+#define SEQ_MAX 16
+static uint16_t seq[SEQ_MAX];
+static atomic_t seq_n;
+
+static const char *last_result = "pending";
+
 static void reset_counters(void) {
+    atomic_clear(&seq_n);
     atomic_clear(&cnt_str);
     atomic_clear(&cnt_02);
     atomic_clear(&cnt_04);
@@ -77,6 +89,10 @@ static void observe_setup(const uint8_t *b) {
     if (bm_request_type == REQ_TYPE_STD_DEV_IN && b_request == REQ_GET_DESCRIPTOR &&
         (w_value >> 8) == DESC_TYPE_STRING) {
         atomic_inc(&cnt_str);
+        const atomic_val_t i = atomic_inc(&seq_n);
+        if (i < SEQ_MAX) {
+            seq[i] = w_length;
+        }
         if (w_length == 0x02) {
             atomic_inc(&cnt_02);
         } else if (w_length == 0x04) {
@@ -131,6 +147,22 @@ static void revert_layer(void) {
     }
 }
 
+static void log_summary(void) {
+    char buf[SEQ_MAX * 6 + 1];
+    size_t pos = 0;
+    const atomic_val_t n = MIN(atomic_get(&seq_n), SEQ_MAX);
+
+    buf[0] = '\0';
+    for (atomic_val_t i = 0; i < n && pos < sizeof(buf); i++) {
+        pos += snprintk(&buf[pos], sizeof(buf) - pos, "%u ", seq[i]);
+    }
+
+    LOG_INF("host OS: %s (configured=%ld strings=%ld w2=%ld w4=%ld w255=%ld seq=[ %s])",
+            last_result, (long)atomic_get(&configured), (long)atomic_get(&cnt_str),
+            (long)atomic_get(&cnt_02), (long)atomic_get(&cnt_04), (long)atomic_get(&cnt_ff),
+            buf);
+}
+
 static void decide_work_handler(struct k_work *work) {
     ARG_UNUSED(work);
 
@@ -138,26 +170,52 @@ static void decide_work_handler(struct k_work *work) {
         return; /* keep a manual TOG LIN until the next enumeration */
     }
 
-    const atomic_val_t str = atomic_get(&cnt_str);
-    const atomic_val_t c02 = atomic_get(&cnt_02);
-    const atomic_val_t c04 = atomic_get(&cnt_04);
-    const atomic_val_t cff = atomic_get(&cnt_ff);
-
     if (!atomic_get(&configured)) {
-        LOG_INF("no SET_CONFIGURATION seen: no host upstream, layer unchanged");
+        last_result = "no host";
+        log_summary();
         return;
     }
 
-    const bool apple = (cff == 0) && (c02 > 0);
+    /*
+     * Pattern (QMK os_detection, VERIFY with the seq= log line):
+     *   Linux/Android: every string request has wLength 255
+     *   Windows:       wLength 4 (language probe) and 255
+     *   macOS:         two wLength 2 probes, one 255
+     *   iOS/iPadOS:    two wLength 2 probes, no 255
+     */
+    const bool apple = (atomic_get(&cnt_02) > 0) && (atomic_get(&cnt_04) == 0);
 
-    LOG_INF("host OS: %s (strings=%ld w2=%ld w4=%ld w255=%ld)", apple ? "Apple" : "other",
-            (long)str, (long)c02, (long)c04, (long)cff);
+    last_result = apple ? "Apple" : "other";
+    log_summary();
 
     select_layer(apple);
     atomic_set(&decided, 1);
 }
 
 static K_WORK_DELAYABLE_DEFINE(decide_work, decide_work_handler);
+
+/* Repeat the summary at 5 s, 15 s and 30 s after boot: boot lines are lost
+ * before the host opens the log serial port. */
+static void report_work_handler(struct k_work *work);
+static K_WORK_DELAYABLE_DEFINE(report_work, report_work_handler);
+static const uint16_t report_delays_s[] = {10, 15};
+static uint8_t report_idx;
+
+static void report_work_handler(struct k_work *work) {
+    ARG_UNUSED(work);
+
+    log_summary();
+    if (report_idx < ARRAY_SIZE(report_delays_s)) {
+        k_work_schedule(&report_work, K_SECONDS(report_delays_s[report_idx++]));
+    }
+}
+
+static int os_detect_init(void) {
+    k_work_schedule(&report_work, K_SECONDS(5));
+    return 0;
+}
+
+SYS_INIT(os_detect_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);
 
 static int os_detect_listener(const zmk_event_t *eh) {
     const struct zmk_usb_conn_state_changed *ev = as_zmk_usb_conn_state_changed(eh);
