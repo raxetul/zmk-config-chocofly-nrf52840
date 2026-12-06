@@ -2,14 +2,49 @@
 
 The keyboard finds the host OS each time a host enumerates it over USB, and selects the base layer.
 
-| Host | Layer | Keymap node |
-| --- | --- | --- |
-| Apple (macOS, maybe iPadOS) | 0 | `macos_layer` |
-| Other (Linux, Windows, …) | 1 | `linux_layer` |
-| No host (power only, or a hub with no computer upstream) | 0, no change | — |
+| Host | Layer | Keymap node | Tested |
+| --- | --- | --- | --- |
+| Apple (macOS, maybe iPadOS) | 0 | `macos_layer` | macOS 🟢 (2026-12-06) |
+| Other (Linux, Android, Windows, …) | 1 | `linux_layer` | Android 🟢 (2026-12-06) |
+| No host (power only, or a hub with no computer upstream) | 0, no change | — | — |
 
 The layer stays until the USB state leaves HID (unplug, or the host goes away).
 `TOG LIN` on `ble_layer` stays a manual override until the next replug.
+
+## Default layer per host
+
+ZMK always keeps layer 0 on. On a non-Apple host the module also turns layer 1 on and keeps it on.
+`&mo 2/3/4` turn their layer on only while you hold the key. On release, the keyboard falls back to the base layer of that host.
+
+```mermaid
+flowchart BT
+    subgraph mac["Apple host"]
+        direction BT
+        M0["layer 0 macos_layer<br/>BASE: CTRL thumb row, GUI thumb"]
+        M2["layer 2 lower_layer (hold &mo 2)"]
+        M3["layer 3 raise_layer (hold &mo 3)"]
+        M4["layer 4 ble_layer (hold &mo 4)"]
+        M0 --> M2 --> M3 --> M4
+    end
+    subgraph other["Other host (Linux, Android, Windows)"]
+        direction BT
+        O0["layer 0 macos_layer<br/>always on, fully covered"]
+        O1["layer 1 linux_layer<br/>BASE: GUI thumb row, CTRL thumb"]
+        O2["layer 2 lower_layer (hold &mo 2)"]
+        O3["layer 3 raise_layer (hold &mo 3)"]
+        O4["layer 4 ble_layer (hold &mo 4)"]
+        O0 --> O1 --> O2 --> O3 --> O4
+    end
+```
+
+| Key (left hand) | Apple base (layer 0) | Other base (layer 1) |
+| --- | --- | --- |
+| Bottom row, inner column | `LCTRL` | `LGUI` |
+| Thumb, second key | `LGUI` (Cmd) | `LCTRL` |
+
+- The highest active layer with a binding for a key wins.
+- An `&trans` key on layers 2–4 falls through to the base layer of the host.
+- `raise_layer` has fixed `LG(…)` (GUI) shortcuts. They send GUI on every host.
 
 ## Flow
 
@@ -66,12 +101,15 @@ sequenceDiagram
 The rule (`at least one wLength 2` and `no wLength 4` = Apple) comes from the QMK `os_detection` method.
 The first rule (`no wLength 255`) was wrong: macOS also sends one wLength 255 request.
 
-| Host | wLength 2 | wLength 4 | wLength 255 |
-| --- | --- | --- | --- |
-| Linux / Android | 0 | 0 | all |
-| Windows | — | ≥ 1 | ≥ 2 |
-| macOS | 2 | 0 | 1 |
-| iOS / iPadOS | 2 | 0 | 0 |
+| Host | wLength 2 | wLength 4 | wLength 255 | Source |
+| --- | --- | --- | --- | --- |
+| macOS | 3 | 0 | 2 | measured 2026-12-06, `seq=[ 2 18 2 24 2 34 255 255 ]` |
+| Linux / Android | 0 | 0 | all | QMK table; Android result 🟢 by key test |
+| Windows | — | ≥ 1 | ≥ 2 | QMK table, not tested |
+| iOS / iPadOS | 2 | 0 | 0 | QMK table, not tested |
+
+- macOS reads the 2-byte header of each string, then the full string (18, 24, 34 bytes). The 2-byte probe is the Apple marker.
+- Both macOS wLength 255 requests are for string index 0 (the language list).
 
 Real hosts can differ. The firmware prints the `host OS:` line again 5 s, 15 s and 30 s after boot,
 with the counters and the `seq=[ … ]` list of wLength values, because the boot lines are lost
