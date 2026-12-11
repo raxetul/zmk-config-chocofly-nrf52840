@@ -53,6 +53,13 @@ To pair the profile again, select it and press `BT_CLR`. Then remove **ER Chocof
 | top row, columns 2–6 | `1` … `5` | `&bt BT_SEL 0` … `4` | select BLE profile 0–4 |
 | top row, last column | `BACKSPACE` | `&tog 1` | `TOG LIN`: toggle `linux_layer` by hand |
 | 2nd row, column 1 | `TAB` | `&out OUT_TOG` | toggle output between USB and BLE |
+| 2nd row, last column | `DEL` | `&bootloader` | reboot into the UF2 bootloader (firmware upload mode), same as a double-tap on reset |
+
+## Upload firmware
+
+1. Hold `MO 4` and press `DEL`. The keyboard reboots into the bootloader.
+2. The `NICENANO` drive mounts. Copy the `.uf2` file to it.
+3. The keyboard reboots into the new firmware.
 
 ## Check the security level
 

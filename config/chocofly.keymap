@@ -125,14 +125,14 @@
         ble_layer {
 // -------------------------------------------------------------------------------------------                                                           -------------------------------------------------------------------------------------------
 // |    BT_CLR    |     BT 0     |     BT 1     |     BT 2     |     BT 3     |     BT 4     |                                                           |              |              |              |              |              |   TOG LIN    |
-// |   OUT TOG    |              |              |              |              |              |---------------                             ---------------|              |    VOL UP    |              |              |              |              |
+// |   OUT TOG    |              |              |              |              |              |---------------                             ---------------|              |    VOL UP    |              |              |              |  BOOTLOADER  |
 // |              |              |              |              |              |              |              |-----------------------------|              |              |    VOL DN    |   PREVIOUS   |  PLAY/PAUSE  |     NEXT     |              |
 // |..............|              |              |              |              |              |              |              |              |              |              |     MUTE     |              |              |              |..............|
 // ------------------------------------------------------------|..............|..............|..............|..............|..............|..............|              |..............|------------------------------------------------------------
 //                                                             -------------------------------------------------------------------------------------------------------------------------
             bindings = <
     &bt BT_CLR     &bt BT_SEL 0   &bt BT_SEL 1   &bt BT_SEL 2   &bt BT_SEL 3   &bt BT_SEL 4                                                               &none          &none          &none          &none          &none          &tog 1
-    &out OUT_TOG   &none          &none          &none          &none          &none                                                                      &none          &kp C_VOL_UP   &none          &none          &none          &none
+    &out OUT_TOG   &none          &none          &none          &none          &none                                                                      &none          &kp C_VOL_UP   &none          &none          &none          &bootloader
     &none          &none          &none          &none          &none          &none          &none                                        &none          &none          &kp C_VOL_DN   &kp C_PREV     &kp C_PP       &kp C_NEXT     &none
     &trans         &none          &none          &none          &none          &none          &none          &none          &none          &none          &none          &kp K_MUTE     &none          &none          &none          &trans
                                                                 &trans         &trans         &trans         &trans         &trans         &trans         &none          &trans
