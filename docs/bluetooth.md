@@ -67,7 +67,7 @@ To pair the profile again, select it and press `BT_CLR`. Then remove **ER Chocof
 2. Run `cat /dev/cu.usbmodem*` on the Mac.
 3. Look for the ZMK `Security changed` line. It must show level 4.
 
-## Drops on battery power (under investigation)
+## Drops on battery power (fixed)
 
 On battery power the Mac lost the link every 1–27 s, also with no key pressed.
 The Mac log showed "Connection timed out" (`reason 708`). On USB power (charger,
@@ -93,7 +93,8 @@ flowchart LR
 
 | Test firmware | Result |
 | --- | --- |
-| HFXO always on | _TBD_ |
+| `0f7abaf`, HFXO switched per event | 13 drops in about 4 min, also at idle |
+| `259165f`, HFXO always on | 1 drop in 10 min (at the change from USB to battery), 2026-12-11 |
 
 ## Limits
 
