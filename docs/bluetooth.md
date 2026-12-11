@@ -1,0 +1,67 @@
+# Bluetooth, battery and encryption
+
+The keyboard works over USB and over Bluetooth LE. It reports its battery level over BLE and accepts only authenticated, encrypted BLE links.
+
+## Settings (`config/chocofly.conf`)
+
+| Kconfig | Value | Effect |
+| --- | --- | --- |
+| `CONFIG_ZMK_BLE` | `y` | BLE HID keyboard |
+| `CONFIG_ZMK_BLE_EXPERIMENTAL_FEATURES` | `y` | ZMK experimental BLE connection and security options |
+| `CONFIG_ZMK_BATTERY_REPORTING` | `y` | BLE Battery Service. The host shows the level |
+| `CONFIG_ZMK_BLE_PASSKEY_ENTRY` | `y` | Pairing with a 6-digit passkey typed on the keyboard |
+| `CONFIG_BT_SMP_SC_ONLY` | `y` | LE Secure Connections only (Security Mode 1 Level 4). Legacy pairing is refused |
+
+## Security level
+
+| Level | Meaning | Allowed |
+| --- | --- | --- |
+| L1 | no encryption | 🔴 no (HID reports need encryption) |
+| L2 | encrypted, unauthenticated (Just Works) | 🔴 no (SC only) |
+| L3 | encrypted, authenticated, legacy pairing | 🔴 no (SC only) |
+| L4 | encrypted (AES-CCM), authenticated LE Secure Connections | 🟢 yes |
+
+The passkey stops a man-in-the-middle during pairing. Bonded keys are kept for later reconnects.
+
+## Pair a host
+
+```mermaid
+sequenceDiagram
+    participant You
+    participant Host
+    participant KB as Keyboard
+    You->>KB: hold MO 4, press BT 0..4 (select a free profile)
+    You->>Host: Bluetooth settings, select "Chocofly"
+    Host->>You: show a 6-digit passkey
+    You->>KB: type the 6 digits on the number row, then Enter
+    KB-->>Host: LE Secure Connections pairing, level 4
+```
+
+1. Hold `MO 4` (right thumb) to open `ble_layer`.
+2. Press `BT 0` … `BT 4` to select a profile.
+3. On the host, open the Bluetooth settings and select **Chocofly**.
+4. Type the passkey that the host shows on the number row.
+5. Press Enter.
+
+To pair the profile again, select it and press `BT_CLR`. Then remove **Chocofly** from the host's Bluetooth list and pair again.
+
+## `ble_layer` keys
+
+| Key (hold `MO 4`) | Binding | Effect |
+| --- | --- | --- |
+| top row, column 1 | `&bt BT_CLR` | clear the bond of the active profile |
+| top row, column 2 | `&tog 1` | `TOG LIN`: toggle `linux_layer` by hand |
+| 2nd row, column 1 | `&out OUT_TOG` | toggle output between USB and BLE |
+| 2nd row, columns 2–6 | `&bt BT_SEL 0` … `4` | select BLE profile 0–4 |
+
+## Check the security level
+
+1. Connect USB for the log only, and pair over BLE.
+2. Run `cat /dev/cu.usbmodem*` on the Mac.
+3. Look for the ZMK `Security changed` line. It must show level 4.
+
+## Limits
+
+- OS detection works only over USB (see [os-detection.md](os-detection.md)). Over BLE the base layer stays layer 0. Use `TOG LIN` on a Linux or Android host.
+- When USB is connected, ZMK sends keys over USB. Use `OUT TOG` to send over BLE.
+- Hosts that paired before this change must remove the keyboard and pair again.
