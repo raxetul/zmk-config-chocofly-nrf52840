@@ -31,7 +31,7 @@ sequenceDiagram
     participant Host
     participant KB as Keyboard
     You->>KB: hold MO 4, press 1..5 = BT 0..4 (select a free profile)
-    You->>Host: Bluetooth settings, select "Chocofly"
+    You->>Host: Bluetooth settings, select "ER Chocofly"
     Host->>You: show a 6-digit passkey
     You->>KB: type the 6 digits on the number row, then Enter
     KB-->>Host: LE Secure Connections pairing, level 4
@@ -39,11 +39,11 @@ sequenceDiagram
 
 1. Hold `MO 4` (right thumb) to open `ble_layer`.
 2. Press the `1` … `5` keys (`BT 0` … `BT 4`) to select a profile.
-3. On the host, open the Bluetooth settings and select **Chocofly**.
+3. On the host, open the Bluetooth settings and select **ER Chocofly**.
 4. Type the passkey that the host shows on the number row.
 5. Press Enter.
 
-To pair the profile again, select it and press `BT_CLR`. Then remove **Chocofly** from the host's Bluetooth list and pair again.
+To pair the profile again, select it and press `BT_CLR`. Then remove **ER Chocofly** from the host's Bluetooth list and pair again.
 
 ## `ble_layer` keys
 

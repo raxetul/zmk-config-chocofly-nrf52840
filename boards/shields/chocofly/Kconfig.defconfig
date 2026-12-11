@@ -2,6 +2,6 @@ if SHIELD_CHOCOFLY
 
 config ZMK_KEYBOARD_NAME
 
-  default "Chocofly"
+  default "ER Chocofly"
 
 endif 
