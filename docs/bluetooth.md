@@ -10,16 +10,16 @@ The keyboard works over USB and over Bluetooth LE. It reports its battery level 
 | `CONFIG_ZMK_BLE_EXPERIMENTAL_FEATURES` | `y` | ZMK experimental BLE connection and security options |
 | `CONFIG_ZMK_BATTERY_REPORTING` | `y` | BLE Battery Service. The host shows the level |
 | `CONFIG_ZMK_BLE_PASSKEY_ENTRY` | `y` | Pairing with a 6-digit passkey typed on the keyboard |
-| `CONFIG_BT_SMP_SC_ONLY` | `y` | LE Secure Connections only (Security Mode 1 Level 4). Legacy pairing is refused |
+| `CONFIG_BT_SMP_SC_ONLY` | not set | With it, macOS closes the link 142 ms after connect (reason `0x13`) and pairing never finishes (tested 2026-12-11) |
 
 ## Security level
 
 | Level | Meaning | Allowed |
 | --- | --- | --- |
 | L1 | no encryption | 🔴 no (HID reports need encryption) |
-| L2 | encrypted, unauthenticated (Just Works) | 🔴 no (SC only) |
-| L3 | encrypted, authenticated, legacy pairing | 🔴 no (SC only) |
-| L4 | encrypted (AES-CCM), authenticated LE Secure Connections | 🟢 yes |
+| L2 | encrypted, unauthenticated (Just Works) | 🟡 only with a host that has no display or keyboard |
+| L3 | encrypted, authenticated, legacy pairing | 🟡 only with a host that has no LE Secure Connections |
+| L4 | encrypted (AES-CCM), authenticated LE Secure Connections | 🟢 expected with macOS, Android, Windows, Linux (check the log) |
 
 The passkey stops a man-in-the-middle during pairing. Bonded keys are kept for later reconnects.
 
