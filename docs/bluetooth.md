@@ -19,7 +19,7 @@ The keyboard works over USB and over Bluetooth LE. It reports its battery level 
 | L1 | no encryption | 🔴 no (HID reports need encryption) |
 | L2 | encrypted, unauthenticated (Just Works) | 🟡 only with a host that has no display or keyboard |
 | L3 | encrypted, authenticated, legacy pairing | 🟡 only with a host that has no LE Secure Connections |
-| L4 | encrypted (AES-CCM), authenticated LE Secure Connections | 🟢 expected with macOS, Android, Windows, Linux (check the log) |
+| L4 | encrypted (AES-CCM), authenticated LE Secure Connections | 🟢 macOS: verified 2026-12-11 (`Security changed … level 4`). Expected with Android, Windows, Linux |
 
 The passkey stops a man-in-the-middle during pairing. Bonded keys are kept for later reconnects.
 
@@ -40,7 +40,7 @@ sequenceDiagram
 1. Hold `MO 4` (right thumb) to open `ble_layer`.
 2. Press the `1` … `5` keys (`BT 0` … `BT 4`) to select a profile.
 3. On the host, open the Bluetooth settings and select **ER Chocofly**.
-4. Type the passkey that the host shows on the number row.
+4. Type the passkey that the host shows on the number row. Type it slowly: the keyboard counts a digit when you release the key. Type a leading `0` too.
 5. Press Enter.
 
 To pair the profile again, select it and press `BT_CLR`. Then remove **ER Chocofly** from the host's Bluetooth list and pair again.
