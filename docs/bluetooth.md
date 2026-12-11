@@ -67,6 +67,34 @@ To pair the profile again, select it and press `BT_CLR`. Then remove **ER Chocof
 2. Run `cat /dev/cu.usbmodem*` on the Mac.
 3. Look for the ZMK `Security changed` line. It must show level 4.
 
+## Drops on battery power (under investigation)
+
+On battery power the Mac lost the link every 1–27 s, also with no key pressed.
+The Mac log showed "Connection timed out" (`reason 708`). On USB power (charger,
+battery switched off) there were 0 drops in 10 min. The cell measured above 4 V.
+
+| Power source | 32 MHz crystal (HFXO) | Drops |
+| --- | --- | --- |
+| USB power | On all the time (the USB driver holds it) | 0 in 10 min |
+| Battery | Stopped and started around each radio event | Many, also at idle |
+
+Hypothesis: the HFXO starts more slowly than the BLE controller expects
+(`BT_CTLR_XTAL_THRESHOLD=1500` µs), so the keyboard misses connection events.
+
+Test: `CONFIG_CHOCOFLY_HFXO_ALWAYS_ON=y` ([src/hfxo_on.c](../src/hfxo_on.c)) keeps
+the HFXO on at all times. It costs extra battery current.
+
+```mermaid
+flowchart LR
+    A[Battery only] --> B{HFXO kept on?}
+    B -- no --> C[Crystal starts late] --> D[Missed events] --> E[Mac: timeout]
+    B -- yes --> F[Events on time] --> G[Link stays up]
+```
+
+| Test firmware | Result |
+| --- | --- |
+| HFXO always on | _TBD_ |
+
 ## Limits
 
 - OS detection works only over USB (see [os-detection.md](os-detection.md)). Over BLE the base layer stays layer 0. Use `TOG LIN` on a Linux or Android host.

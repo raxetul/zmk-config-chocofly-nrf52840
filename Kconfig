@@ -21,3 +21,11 @@ config CHOCOFLY_OS_DETECT_OTHER_LAYER
 	default 1
 
 endif
+
+config CHOCOFLY_HFXO_ALWAYS_ON
+	bool "Keep the 32 MHz crystal (HFXO) on at all times"
+	depends on CLOCK_CONTROL_NRF
+	help
+	  Test for BLE drops on battery power. On USB power the USB driver
+	  keeps the HFXO on; on battery the BLE controller stops and starts
+	  it around each radio event. Costs extra battery current.
