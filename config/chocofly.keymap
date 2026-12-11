@@ -123,19 +123,19 @@
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
         ble_layer {
-// ---------------------------------------------------------------------------                                       --------------------------------------------------------------------------
-// | BT_CLR  | TOG LIN |            |            |            |              |                                       |        |               |            |            |           |         |
-// | OUT TOG |  BT 0   |   BT 1     |   BT 2     |   BT 3     |    BT 4      |----------         |         ----------|        |    VOL UP     |            |            |           |         |
-// |         |         |            |            |            |              |         |-------------------|         |        |    VOL DN     | PREVIOUS   | PLAY/PAUSE | NEXT      |         |
-// |.........|         |            |            |            |              |         |         |         |         |        |               |            |            |           |.........|
-// ----------------------------------------------|............|..............|.........|.........|.........|.........|........|...............|------------------------------------------------
-//                                               ----------------------------------------------------------------------------------------------
+// -------------------------------------------------------------------------------------------                                                           -------------------------------------------------------------------------------------------
+// |    BT_CLR    |     BT 0     |     BT 1     |     BT 2     |     BT 3     |     BT 4     |                                                           |              |              |              |              |              |   TOG LIN    |
+// |   OUT TOG    |              |              |              |              |              |---------------                             ---------------|              |    VOL UP    |              |              |              |              |
+// |              |              |              |              |              |              |              |-----------------------------|              |              |    VOL DN    |   PREVIOUS   |  PLAY/PAUSE  |     NEXT     |              |
+// |..............|              |              |              |              |              |              |              |              |              |              |     MUTE     |              |              |              |..............|
+// ------------------------------------------------------------|..............|..............|..............|..............|..............|..............|              |..............|------------------------------------------------------------
+//                                                             -------------------------------------------------------------------------------------------------------------------------
             bindings = <
-    &bt BT_CLR &tog 1    &none        &none        &none         &none                                                 &none     &none          &none         &none       &none       &none
-    &out OUT_TOG &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2 &bt BT_SEL 3 &bt BT_SEL 4                                     &none     &kp C_VOL_UP   &none         &none       &none       &none
-    &none      &none     &none        &none        &none         &none         &none                         &none     &none     &kp C_VOL_DN   &kp C_PREV    &kp C_PP    &kp C_NEXT  &none
-    &trans     &none     &none        &none        &none         &none         &none      &none    &none     &none     &none     &kp K_MUTE     &none         &none       &none       &trans
-                                                   &trans        &trans        &trans     &trans   &trans    &trans    &none     &trans         &trans
+    &bt BT_CLR     &bt BT_SEL 0   &bt BT_SEL 1   &bt BT_SEL 2   &bt BT_SEL 3   &bt BT_SEL 4                                                               &none          &none          &none          &none          &none          &tog 1
+    &out OUT_TOG   &none          &none          &none          &none          &none                                                                      &none          &kp C_VOL_UP   &none          &none          &none          &none
+    &none          &none          &none          &none          &none          &none          &none                                        &none          &none          &kp C_VOL_DN   &kp C_PREV     &kp C_PP       &kp C_NEXT     &none
+    &trans         &none          &none          &none          &none          &none          &none          &none          &none          &none          &none          &kp K_MUTE     &none          &none          &none          &trans
+                                                                &trans         &trans         &trans         &trans         &trans         &trans         &none          &trans
             >;
             sensor-bindings = <&inc_dec_kp PG_UP PG_DN>;
         };

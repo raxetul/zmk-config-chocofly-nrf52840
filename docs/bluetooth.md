@@ -30,7 +30,7 @@ sequenceDiagram
     participant You
     participant Host
     participant KB as Keyboard
-    You->>KB: hold MO 4, press BT 0..4 (select a free profile)
+    You->>KB: hold MO 4, press 1..5 = BT 0..4 (select a free profile)
     You->>Host: Bluetooth settings, select "Chocofly"
     Host->>You: show a 6-digit passkey
     You->>KB: type the 6 digits on the number row, then Enter
@@ -38,7 +38,7 @@ sequenceDiagram
 ```
 
 1. Hold `MO 4` (right thumb) to open `ble_layer`.
-2. Press `BT 0` … `BT 4` to select a profile.
+2. Press the `1` … `5` keys (`BT 0` … `BT 4`) to select a profile.
 3. On the host, open the Bluetooth settings and select **Chocofly**.
 4. Type the passkey that the host shows on the number row.
 5. Press Enter.
@@ -47,12 +47,12 @@ To pair the profile again, select it and press `BT_CLR`. Then remove **Chocofly*
 
 ## `ble_layer` keys
 
-| Key (hold `MO 4`) | Binding | Effect |
-| --- | --- | --- |
-| top row, column 1 | `&bt BT_CLR` | clear the bond of the active profile |
-| top row, column 2 | `&tog 1` | `TOG LIN`: toggle `linux_layer` by hand |
-| 2nd row, column 1 | `&out OUT_TOG` | toggle output between USB and BLE |
-| 2nd row, columns 2–6 | `&bt BT_SEL 0` … `4` | select BLE profile 0–4 |
+| Key (hold `MO 4`) | Default-layer key | Binding | Effect |
+| --- | --- | --- | --- |
+| top row, column 1 | `ESC` | `&bt BT_CLR` | clear the bond of the active profile |
+| top row, columns 2–6 | `1` … `5` | `&bt BT_SEL 0` … `4` | select BLE profile 0–4 |
+| top row, last column | `BACKSPACE` | `&tog 1` | `TOG LIN`: toggle `linux_layer` by hand |
+| 2nd row, column 1 | `TAB` | `&out OUT_TOG` | toggle output between USB and BLE |
 
 ## Check the security level
 
